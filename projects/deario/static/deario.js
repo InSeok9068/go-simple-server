@@ -2,6 +2,7 @@
   const DIARY_INPUT = "[data-deario-diary-input]"
   const saveRequests = new WeakMap()
   let diaryRevision = 0
+  let swipeNavigation
 
   const DATA_DOT_CLASS = "diary-data-dot"
   const AI_FEEDBACK_DIALOG = "#ai-feedback-dialog"
@@ -20,6 +21,8 @@
   document.addEventListener("click", handleAiReportClick)
   document.addEventListener("input", handleDiaryInput)
   document.addEventListener("htmx:beforeRequest", trackDiarySaveRequest)
+  document.addEventListener("htmx:beforeRequest", preserveUnsavedDiary)
+  document.addEventListener("htmx:beforeSwap", preserveUnsavedDiary)
   document.addEventListener("htmx:afterRequest", handleDiarySaveRequest)
   document.addEventListener("htmx:afterRequest", handleImageLoadFailure)
   document.addEventListener("htmx:afterOnLoad", handleHtmxAfterOnLoad)
@@ -89,18 +92,35 @@
     if (store) store.status = status
   }
 
+  function preserveUnsavedDiary(event) {
+    if (event.detail.target?.id !== "diary-main") return
+    const status = window.Alpine?.store("save")?.status
+    if (!status || status === "saved") return
+    event.preventDefault()
+    showInfo(
+      status === "error"
+        ? "일기 저장에 실패했습니다."
+        : "일기가 저장될 때까지 기다려 주세요.",
+    )
+  }
+
+  const dialogObserver = new MutationObserver((changes) => {
+    for (const { target: dialog } of changes) {
+      if (!dialog.open) continue
+      const loader = dialog.querySelector("[data-deario-initial-load]")
+      if (loader) htmx.trigger(loader, "deario:dialog-open")
+    }
+  })
+
   function initDialogLoading() {
-    const observer = new MutationObserver((changes) => {
-      for (const { target: dialog } of changes) {
-        if (!dialog.open) continue
-        const loader = dialog.querySelector("[data-deario-initial-load]")
-        if (loader) htmx.trigger(loader, "deario:dialog-open")
-      }
-    })
+    dialogObserver.disconnect()
     for (const dialog of document.querySelectorAll(
       "dialog[data-deario-load-on-open]",
     )) {
-      observer.observe(dialog, { attributes: true, attributeFilter: ["open"] })
+      dialogObserver.observe(dialog, {
+        attributes: true,
+        attributeFilter: ["open"],
+      })
     }
   }
 
@@ -130,6 +150,12 @@
 
   function handleHtmxAfterSwap(event) {
     const target = event.detail.target
+    if (target?.id === "diary-main") {
+      diaryRevision++
+      initSwipeNavigation()
+      initDialogLoading()
+      return
+    }
     if (
       target?.id === "diary-image-content" ||
       target?.querySelector?.("#diary-image-content")
@@ -233,22 +259,23 @@
   }
 
   function initSwipeNavigation() {
-    const mainEl = document.getElementById("diary-main")
+    const mainEl = document.getElementById("diary-editor")
     if (!mainEl || !window.Hammer) return
 
     const prev = document.getElementById("prev-day")
     const next = document.getElementById("next-day")
 
-    const hammer = new Hammer(mainEl)
-    hammer
+    swipeNavigation?.destroy()
+    swipeNavigation = new Hammer(mainEl)
+    swipeNavigation
       .get("swipe")
       .set({ direction: Hammer.DIRECTION_HORIZONTAL, threshold: 60 })
 
-    hammer.on("swipeleft", () => {
+    swipeNavigation.on("swipeleft", () => {
       if (next) location.href = next.href
     })
 
-    hammer.on("swiperight", () => {
+    swipeNavigation.on("swiperight", () => {
       if (prev) location.href = prev.href
     })
   }

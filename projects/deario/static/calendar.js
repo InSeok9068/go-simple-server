@@ -1,11 +1,17 @@
 ;(function () {
+  let calendar
   document.addEventListener("DOMContentLoaded", initCalendar)
+  document.addEventListener("htmx:afterSwap", (event) => {
+    if (!calendar || event.detail.target?.id !== "diary-main") return
+    calendar.setDate(selectedDate())
+    loadDiaryDates(calendar)
+  })
 
   function initCalendar() {
     const el = document.getElementById("calendar-picker")
     if (!el) return
 
-    flatpickr(el, {
+    calendar = flatpickr(el, {
       inline: true,
       dateFormat: "Ymd",
       appendTo: el,
@@ -26,7 +32,7 @@
   }
 
   function selectedDate() {
-    return new URLSearchParams(location.search).get("date") || "today"
+    return document.getElementById("diary-main")?.dataset.dearioDate || "today"
   }
 
   async function loadDiaryDates(instance) {
@@ -36,8 +42,13 @@
     try {
       const response = await fetch(`/diary/month?month=${year}${month}`)
       if (!response.ok) return
-
-      highlightDates(instance, await response.json())
+      const dates = await response.json()
+      if (
+        year === instance.currentYear &&
+        month === String(instance.currentMonth + 1).padStart(2, "0")
+      ) {
+        highlightDates(instance, dates)
+      }
     } catch (err) {
       console.error(err)
     }

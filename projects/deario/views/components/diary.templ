@@ -158,7 +158,7 @@ templ BottomNavigation() {
 			<i>list_alt</i>
 			일지
 		</a>
-		<a href="/diary/random" hx-get="/diary/random">
+		<a href="/diary/random" hx-get="/diary/random" hx-target="#diary-main" hx-swap="outerHTML" hx-sync="this:drop">
 			<i>casino</i>
 			랜덤
 		</a>

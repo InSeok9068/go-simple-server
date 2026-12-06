@@ -170,8 +170,14 @@ func RedirectToRandomDiary(c echo.Context) error {
 		return echo.NewHTTPError(http.StatusInternalServerError, "작성한 일기장이 없습니다.")
 	}
 
-	c.Response().Header().Set("HX-Redirect", "/?date="+diary.Date)
-	return c.NoContent(http.StatusNoContent)
+	c.Response().Header().Set(echo.HeaderCacheControl, "no-store")
+	location := "/?date=" + diary.Date
+	if c.Request().Header.Get("HX-Request") != "true" {
+		return c.Redirect(http.StatusSeeOther, location)
+	}
+
+	c.Response().Header().Set("HX-Push-Url", location)
+	return pages.DiaryDay(diary.Date, diary.Content, diaryMood(diary, nil), hasDiaryAIData(diary), hasDiaryImageData(diary)).Render(c.Request().Context(), c.Response().Writer)
 }
 
 // SaveDiary는 일기를 저장하거나 수정한다.
