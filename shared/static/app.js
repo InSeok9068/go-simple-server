@@ -1,3 +1,48 @@
+const appFontFamilies = {
+  pretendard:
+    '"Pretendard Variable", Pretendard, "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif',
+  noto_sans_kr:
+    '"Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif',
+  nanum_square_round: '"NanumSquareRound", "Noto Sans KR", sans-serif',
+  gowun_dodum: '"Gowun Dodum", "Noto Sans KR", sans-serif',
+  gmarket_sans: '"GmarketSans", "Noto Sans KR", sans-serif',
+  noto_serif_kr: '"Noto Serif KR", "AppleMyungjo", Batang, serif',
+  gowun_batang: '"Gowun Batang", "Noto Serif KR", serif',
+  hahmlet: '"Hahmlet", "Gowun Batang", serif',
+}
+
+let initialAppAppearance
+
+function readAppAppearance() {
+  const settings = { font: "pretendard", mode: "light", color: "#6200ee" }
+  try {
+    const font = localStorage.getItem("font")
+    const mode = localStorage.getItem("theme")
+    const color = localStorage.getItem("themeColor")
+    if (Object.hasOwn(appFontFamilies, font)) settings.font = font
+    if (mode === "light" || mode === "dark") settings.mode = mode
+    if (/^#[0-9a-f]{6}$/i.test(color)) settings.color = color
+  } catch {
+    // 저장소 접근이 제한된 브라우저에서는 기본 모양을 사용합니다.
+  }
+  return settings
+}
+
+function applyAppFont(font) {
+  const fontFamily = appFontFamilies[font] || appFontFamilies.pretendard
+  const style = document.documentElement.style
+  style.setProperty("--font-family", fontFamily)
+  style.setProperty("--font", fontFamily)
+}
+
+function initializeAppAppearance() {
+  const settings = readAppAppearance()
+  applyAppFont(settings.font)
+  window.ui("mode", settings.mode)
+  window.ui("theme", settings.color)
+  initialAppAppearance = settings
+}
+
 document.addEventListener("alpine:init", () => {
   Alpine.store("auth", {
     isAuthed: false,
@@ -89,56 +134,31 @@ document.addEventListener("alpine:init", () => {
     },
   })
 
+  const appearance = initialAppAppearance || readAppAppearance()
   Alpine.store("font", {
-    value: "pretendard",
-    families: {
-      pretendard:
-        '"Pretendard Variable", Pretendard, "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif',
-      noto_sans_kr: '"Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif',
-      nanum_square_round: '"NanumSquareRound", "Noto Sans KR", sans-serif',
-      gowun_dodum: '"Gowun Dodum", "Noto Sans KR", sans-serif',
-      gmarket_sans: '"GmarketSans", "Noto Sans KR", sans-serif',
-      noto_serif_kr: '"Noto Serif KR", "AppleMyungjo", Batang, serif',
-      gowun_batang: '"Gowun Batang", "Noto Serif KR", serif',
-      hahmlet: '"Hahmlet", "Gowun Batang", serif',
-    },
+    value: appearance.font,
     init() {
-      const saved = localStorage.getItem("font")
-      if (saved && this.families[saved]) {
-        this.value = saved
-      }
-      this.apply()
+      if (!initialAppAppearance) applyAppFont(this.value)
     },
     set(font) {
       this.value = font
-      this.apply()
+      applyAppFont(font)
       try {
         localStorage.setItem("font", font)
       } catch (e) {
         console.error("localStorage save error", e)
       }
     },
-    apply() {
-      const fontFamily = this.families[this.value] || this.families.pretendard
-      document.documentElement.style.setProperty("--font-family", fontFamily)
-      document.documentElement.style.setProperty("--font", fontFamily)
-    },
   })
 
   Alpine.store("theme", {
-    value: "light",
-    color: "#6200ee",
+    value: appearance.mode,
+    color: appearance.color,
     init() {
-      const saved = localStorage.getItem("theme")
-      if (saved) {
-        this.value = saved
+      if (!initialAppAppearance && typeof window.ui === "function") {
+        window.ui("mode", this.value)
+        window.ui("theme", this.color)
       }
-      const savedColor = localStorage.getItem("themeColor")
-      if (savedColor) {
-        this.color = savedColor
-      }
-      window.ui("mode", this.value)
-      window.ui("theme", this.color)
       this.applyFlatpickrTheme(this.value)
     },
     set(theme) {
@@ -184,9 +204,6 @@ document.addEventListener("alpine:init", () => {
       }
     },
   })
-
-  Alpine.store("theme").init()
-  Alpine.store("font").init()
 })
 
 htmx.on("htmx:afterRequest", (event) => {

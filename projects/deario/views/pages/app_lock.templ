@@ -1,13 +1,15 @@
 package pages
 
-import shared "simple-server/shared/views"
+import (
+	"simple-server/projects/deario/views/layout"
+	shared "simple-server/shared/views"
+)
 
 templ AppLock() {
 	<!DOCTYPE html>
 	<html lang="ko">
 		<head>
-			@shared.HeadsWithBeer("잠금")
-			@shared.HeadsWithGoogleFonts("Noto Sans KR:wght@100..900", "Noto Serif KR:wght@100..900", "Gowun Dodum", "Gowun Batang:wght@400;700", "Hahmlet:wght@100..900")
+			@layout.AppearanceHead("잠금")
 			<link rel="manifest" href="/manifest.json"/>
 		</head>
 		<body data-app-lock-page="true">

@@ -1,5 +1,13 @@
 package layout
 
+import shared "simple-server/shared/views"
+
+templ AppearanceHead(title string) {
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+	@shared.HeadsWithBeerEarlyAppearance(title)
+	@shared.HeadsWithGoogleFonts("Noto Sans KR:wght@100..900", "Noto Serif KR:wght@100..900", "Gowun Dodum", "Gowun Batang:wght@400;700", "Hahmlet:wght@100..900")
+}
+
 templ AppHeader() {
 	<header class="fixed primary">
 		<nav>

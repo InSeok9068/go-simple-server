@@ -29,7 +29,7 @@ templ HeadsDefault(title string) {
 templ HeadsCustom() {
 	<link rel="stylesheet" href="/shared/static/style.css"/>
 	<link rel="stylesheet" href="/static/style.css"/>
-	<script src="/shared/static/app.js?v=20260814-korean-fonts"></script>
+	<script src="/shared/static/app.js?v=20261206-appearance"></script>
 }
 
 // Beer
@@ -37,6 +37,13 @@ templ HeadsWithBeer(title string) {
 	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/beercss@5.0.3/dist/cdn/beer.min.css" onerror="this.onerror=null;this.href='shared/static/lib/beer.min.css';"/>
 	<script type="module" src="https://cdn.jsdelivr.net/npm/beercss@5.0.3/dist/cdn/beer.min.js" onerror="this.onerror=null;this.src='shared/static/lib/beer.min.js';"></script>
 	<script type="module" src="https://cdn.jsdelivr.net/npm/material-dynamic-colors@1.1.4/dist/cdn/material-dynamic-colors.min.js" onerror="this.onerror=null;this.src='shared/static/lib/material-dynamic-colors.min.js';"></script>
+	@HeadsDefault(title)
+	@HeadsCustom()
+}
+
+templ HeadsWithBeerEarlyAppearance(title string) {
+	<link rel="stylesheet" href="/shared/static/lib/beer.min.css"/>
+	<script type="module" blocking="render" src="/shared/static/app-appearance.js"></script>
 	@HeadsDefault(title)
 	@HeadsCustom()
 }

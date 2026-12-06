@@ -6,13 +6,13 @@ import (
 	shared "simple-server/shared/views"
 )
 
-templ Index(title string, date string, mood string, hasAIData bool, hasImageData bool) {
+templ Index(title string, date string, content string, mood string, hasAIData bool, hasImageData bool) {
 	<!DOCTYPE html>
 	<html lang="ko">
 		<head>
-			@shared.HeadsWithBeer(title)
+			@layout.AppearanceHead(title)
 			@shared.HeadsWithFirebaseAuth()
-			@shared.HeadsWithGoogleFonts("Noto Sans KR:wght@100..900", "Noto Serif KR:wght@100..900", "Gowun Dodum", "Gowun Batang:wght@400;700", "Hahmlet:wght@100..900")
+
 			@shared.HeadsWithFlatpickr()
 			@shared.HeadsWithMarked()
 			@shared.HeadsWithHammer()
@@ -30,10 +30,7 @@ templ Index(title string, date string, mood string, hasAIData bool, hasImageData
 			<main id="diary-main" class="responsive">
 				@components.DiaryNavigation(date)
 				<hr class="medium"/>
-				<form hx-get="/diary" hx-target="#diary" hx-trigger="load" hx-swap="outerHTML">
-					<input type="hidden" name="date" value={ date }/>
-				</form>
-				@components.DiaryContentForm(date, "")
+				@components.DiaryContentForm(date, content)
 				@components.MoodSection(date, mood)
 				@components.FeedbackActions(date, hasAIData, hasImageData)
 			</main>

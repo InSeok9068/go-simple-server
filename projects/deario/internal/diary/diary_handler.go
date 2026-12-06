@@ -25,10 +25,11 @@ func IndexPage(c echo.Context) error {
 		return err
 	}
 
+	c.Response().Header().Set(echo.HeaderCacheControl, "no-store")
 	uid, _ := authutil.SessionUID(c)
 
 	if uid == "" {
-		return pages.Index(os.Getenv("APP_TITLE"), date, "0", false, false).Render(c.Request().Context(), c.Response().Writer)
+		return pages.Index(os.Getenv("APP_TITLE"), date, "", "0", false, false).Render(c.Request().Context(), c.Response().Writer)
 	}
 
 	queries, err := db.GetQueries()
@@ -49,7 +50,7 @@ func IndexPage(c echo.Context) error {
 	hasAIData := errDiary == nil && hasDiaryAIData(diary)
 	hasImageData := errDiary == nil && hasDiaryImageData(diary)
 
-	return pages.Index(os.Getenv("APP_TITLE"), date, mood, hasAIData, hasImageData).Render(c.Request().Context(), c.Response().Writer)
+	return pages.Index(os.Getenv("APP_TITLE"), date, diary.Content, mood, hasAIData, hasImageData).Render(c.Request().Context(), c.Response().Writer)
 }
 
 // GetDiary는 특정 날짜의 일기를 조회한다.

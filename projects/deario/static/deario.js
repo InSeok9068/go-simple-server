@@ -1,4 +1,8 @@
 ;(function () {
+  const DIARY_INPUT = "[data-deario-diary-input]"
+  const saveRequests = new WeakMap()
+  let diaryRevision = 0
+
   const DATA_DOT_CLASS = "diary-data-dot"
   const AI_FEEDBACK_DIALOG = "#ai-feedback-dialog"
   const EMPTY_AI_FEEDBACK_HTML =
@@ -15,25 +19,27 @@
   document.addEventListener("click", handleLogoutClick)
   document.addEventListener("click", handleAiReportClick)
   document.addEventListener("input", handleDiaryInput)
+  document.addEventListener("htmx:beforeRequest", trackDiarySaveRequest)
   document.addEventListener("htmx:afterRequest", handleDiarySaveRequest)
+  document.addEventListener("htmx:afterRequest", handleImageLoadFailure)
   document.addEventListener("htmx:afterOnLoad", handleHtmxAfterOnLoad)
   document.addEventListener("htmx:afterSwap", handleHtmxAfterSwap)
   document.addEventListener("DOMContentLoaded", initSwipeNavigation)
+  document.addEventListener("DOMContentLoaded", initDialogLoading)
 
   function registerSaveStore() {
+    const indicators = {
+      saved: ["check", "저장됨"],
+      pending: ["sync", "저장 대기 중"],
+      error: ["error", "저장 실패"],
+    }
     Alpine.store("save", {
-      isOk: true,
-
-      setSaved(isSaved) {
-        this.isOk = isSaved
+      status: "saved",
+      get icon() {
+        return indicators[this.status][0]
       },
-
-      ok() {
-        this.setSaved(true)
-      },
-
-      unok() {
-        this.setSaved(false)
+      get label() {
+        return indicators[this.status][1]
       },
     })
   }
@@ -55,28 +61,59 @@
   }
 
   function handleDiaryInput(event) {
-    if (event.target.matches?.("[data-deario-diary-input]")) {
-      setDiarySaved(false)
+    if (!event.target.matches?.(DIARY_INPUT)) return
+    diaryRevision++
+    setDiarySaveStatus("pending")
+  }
+
+  function trackDiarySaveRequest(event) {
+    if (htmxSourceElement(event).matches?.(DIARY_INPUT)) {
+      saveRequests.set(event.detail.xhr, diaryRevision)
     }
   }
 
   function handleDiarySaveRequest(event) {
-    const source = htmxSourceElement(event)
-    if (
-      source instanceof Element &&
-      source.matches("[data-deario-diary-input]")
-    ) {
-      setDiarySaved(true)
+    const { xhr } = event.detail
+    const revision = saveRequests.get(xhr)
+    if (revision === undefined || revision !== diaryRevision) return
+
+    const saved =
+      xhr.status === 204 &&
+      isHtmxSuccessful(event) &&
+      !xhr.getResponseHeader("HX-Redirect")
+    setDiarySaveStatus(saved ? "saved" : "error")
+  }
+
+  function setDiarySaveStatus(status) {
+    const store = window.Alpine?.store("save")
+    if (store) store.status = status
+  }
+
+  function initDialogLoading() {
+    const observer = new MutationObserver((changes) => {
+      for (const { target: dialog } of changes) {
+        if (!dialog.open) continue
+        const loader = dialog.querySelector("[data-deario-initial-load]")
+        if (loader) htmx.trigger(loader, "deario:dialog-open")
+      }
+    })
+    for (const dialog of document.querySelectorAll(
+      "dialog[data-deario-load-on-open]",
+    )) {
+      observer.observe(dialog, { attributes: true, attributeFilter: ["open"] })
     }
   }
 
-  function setDiarySaved(isSaved) {
-    if (!window.Alpine) return
+  function handleImageLoadFailure(event) {
+    const source = htmxSourceElement(event)
+    if (
+      !source.matches?.("#diary-image-content[data-deario-initial-load]") ||
+      isHtmxSuccessful(event)
+    )
+      return
 
-    const store = Alpine.store("save")
-    if (store) {
-      store.setSaved(isSaved)
-    }
+    source.querySelector("p").textContent =
+      "이미지를 불러오지 못했습니다. 닫았다가 다시 열어 주세요."
   }
 
   function handleHtmxAfterOnLoad(event) {
@@ -98,6 +135,14 @@
       target?.querySelector?.("#diary-image-content")
     ) {
       syncDiaryImageState()
+      const content = document.getElementById("diary-image-content")
+      if (!content || content.hasAttribute("data-deario-initial-load")) return
+      const dialog = content.closest("dialog")
+      for (const control of dialog.querySelectorAll(
+        "[data-deario-image-preview], [data-deario-image-upload]",
+      )) {
+        control.disabled = false
+      }
     }
   }
 

@@ -108,25 +108,34 @@ templ CalendarDialog(date string) {
 }
 
 templ DiaryImageDialog(date string) {
-	<dialog id="diary-image-dialog" class="bottom">
+	<dialog id="diary-image-dialog" class="bottom" data-deario-load-on-open>
 		<h5>이미지</h5>
-		<div hx-get={ fmt.Sprintf("/diary/images?date=%s", date) } hx-trigger="load"></div>
+		<nav
+			id="diary-image-content"
+			class="row scroll"
+			data-deario-initial-load
+			hx-get={ fmt.Sprintf("/diary/images?date=%s", date) }
+			hx-trigger="deario:dialog-open"
+			hx-swap="outerHTML"
+		>
+			<p>이미지를 불러오는 중입니다.</p>
+		</nav>
 		<div class="space"></div>
 		<button>
 			<i>attach_file</i>
 			File
-			<input type="file" accept="image/*" id="diary-image-file" data-deario-image-preview/>
+			<input type="file" accept="image/*" id="diary-image-file" data-deario-image-preview disabled/>
 		</button>
 		<nav class="right-align">
 			<img id="diary-image-loading" src="/shared/static/spinner.svg" style="display:none" alt="로딩"/>
-			<button type="button" data-deario-image-upload data-date={ date }>업로드</button>
+			<button type="button" data-deario-image-upload data-date={ date } disabled>업로드</button>
 			<button class="surface-variant" type="button" data-ui="#diary-image-dialog">닫기</button>
 		</nav>
 	</dialog>
 }
 
 templ DiaryListDialog() {
-	<dialog id="diary-list-dialog" class="max">
+	<dialog id="diary-list-dialog" class="max" data-deario-load-on-open>
 		<h5>작성 일지</h5>
 		<ul id="diary-list-content" class="border list"></ul>
 		<div x-data="{ page : 1 }">
@@ -134,9 +143,11 @@ templ DiaryListDialog() {
 				<button
 					hx-get="/diary/list"
 					hx-target="#diary-list-content"
-					hx-trigger="load delay:0.5s, click"
+					data-deario-initial-load
+					hx-trigger="deario:dialog-open once, click queue:none"
+					hx-disabled-elt="this"
 					hx-swap="beforeend"
-					@click="page++"
+					x-on:htmx:after-request="if ($event.detail.successful && $event.detail.xhr.status === 200) page++"
 					:hx-vals="JSON.stringify({ page: page })"
 				>
 					<i>arrow_drop_down</i>

@@ -24,7 +24,9 @@ templ DiaryNavigation(date string) {
 			<i>calendar_month</i>
 			<span class="bold">{ views.DateView(date) }</span>
 		</button>
-		<i x-data="" x-text="$store.save.isOk ? 'check' : 'sync'"></i>
+		<span x-data="" role="status" aria-label="저장됨" :aria-label="$store.save.label">
+			<i aria-hidden="true" x-text="$store.save.icon">check</i>
+		</span>
 	</nav>
 }
 
