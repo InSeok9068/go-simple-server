@@ -28,7 +28,7 @@ func StatsPage(c echo.Context) error {
 		return err
 	}
 
-	return pages.Statistic().Render(c.Request().Context(), c.Response().Writer)
+	return pages.Statistic(true).Render(c.Request().Context(), c.Response().Writer)
 }
 
 // GetStatsData는 통계 데이터를 JSON으로 반환한다.

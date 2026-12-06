@@ -6,28 +6,31 @@ import (
 	shared "simple-server/shared/views"
 )
 
-templ Index(title string, date string, content string, mood string, hasAIData bool, hasImageData bool) {
+templ Index(title string, date string, content string, mood string, hasAIData bool, hasImageData bool, isAuthenticated bool) {
 	<!DOCTYPE html>
 	<html lang="ko">
 		<head>
 			@layout.AppearanceHead(title)
 			@shared.HeadsWithFirebaseAuth()
 
-			@shared.HeadsWithFlatpickr()
-			@shared.HeadsWithMarked()
-			@shared.HeadsWithHammer()
+			<link rel="stylesheet" href="/shared/static/lib/flatpickr.min.css"/>
+			<script defer src="/shared/static/lib/flatpickr.min.js"></script>
+			<script defer src="/shared/static/lib/ko.js"></script>
+			<script defer src="/shared/static/lib/marked.umd.js"></script>
+			<script defer src="/shared/static/lib/hammer.min.js"></script>
 			<meta name="description" content="AI 피드백 일기 서비스"/>
 			<meta name="htmx-config" content='{"refreshOnHistoryMiss":true}'/>
 			<link rel="manifest" href="/manifest.json"/>
-			<script src="/static/deario.js?v=diary-day"></script>
+			<script src="/static/deario.js?v=diary-navigation"></script>
 			<script src="/static/app_lock.js"></script>
-			<script src="/static/calendar.js?v=diary-day"></script>
+			<script src="/static/calendar.js?v=diary-navigation"></script>
 			<script src="/static/voice.js"></script>
 			<script type="module" src="/static/storage.js"></script>
 		</head>
 		<body>
+			@shared.StartAppearance()
 			@shared.Snackbar()
-			@layout.AppHeader()
+			@layout.AppHeader(isAuthenticated)
 			@DiaryDay(date, content, mood, hasAIData, hasImageData)
 			@components.BottomNavigation()
 			@components.CbtDialog()

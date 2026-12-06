@@ -25,7 +25,7 @@ type SearchResultItem struct {
 templ DiaryListItems(items []DiaryListItem) {
 	for _, item := range items {
 		<li>
-			<a href={ fmt.Sprintf("/?date=%s", item.Date) }>
+			<a href={ fmt.Sprintf("/?date=%s", item.Date) } data-deario-date-link hx-sync="#diary-main:drop">
 				{ dateutil.MustFormatDateKorWithWeekDay(item.Date) }
 			</a>
 		</li>
@@ -36,7 +36,7 @@ templ SearchResults(items []SearchResultItem) {
 	<ul class="list">
 		for _, item := range items {
 			<li>
-				<a href={ fmt.Sprintf("/?date=%s", item.Date) }>
+				<a href={ fmt.Sprintf("/?date=%s", item.Date) } data-deario-date-link hx-sync="#diary-main:drop">
 					<span>{ dateutil.MustFormatDateKorSimpleWithWeekDay(item.Date) }</span>
 					if item.Snippet.HasMatch {
 						<span>{ item.Snippet.Prefix }<span class="primary">{ item.Snippet.Match }</span>{ item.Snippet.Suffix }</span>

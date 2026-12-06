@@ -4,10 +4,6 @@ import {
   onAuthStateChanged,
   signOut,
 } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js"
-import {
-  getMessaging,
-  getToken,
-} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-messaging.js"
 
 // 1. Firebase 초기화
 const firebaseConfig = {
@@ -20,18 +16,21 @@ const firebaseConfig = {
 }
 const app = initializeApp(firebaseConfig)
 const auth = getAuth(app)
-const messaging = getMessaging(app)
 
 window.logoutUser = async function () {
   try {
     await signOut(auth)
-    await fetch("/logout", {
+    const response = await fetch("/logout", {
       method: "POST",
       headers: { "X-CSRF-Token": getCookie("_csrf") },
     })
+    if (response.status !== 204) {
+      throw new Error(`로그아웃 요청 실패: HTTP ${response.status}`)
+    }
     location.reload()
   } catch (err) {
     console.error("로그아웃 실패:", err)
+    showError("로그아웃에 실패했습니다.")
   }
 }
 
@@ -129,15 +128,31 @@ htmx.on("htmx:afterRequest", (event) => {
 
 async function requestPermissionAndGetToken() {
   try {
+    if (
+      typeof Notification === "undefined" ||
+      !("serviceWorker" in navigator)
+    ) {
+      return
+    }
+
+    const { getMessaging, getToken, isSupported } = await import(
+      "https://www.gstatic.com/firebasejs/11.0.2/firebase-messaging.js"
+    )
+    if (!(await isSupported())) {
+      return
+    }
+
     const permission = await Notification.requestPermission()
     if (permission !== "granted") {
-      throw new Error("Permission not granted.")
+      return
     }
+
+    const messaging = getMessaging(app)
 
     const registration = await navigator.serviceWorker.register(
       "/firebase-messaging-sw.js",
     )
-    console.log("Service Worker registered:", registration)
+    console.log("서비스 워커 등록 완료:", registration)
 
     const token = await getToken(messaging, {
       vapidKey:
@@ -146,9 +161,9 @@ async function requestPermissionAndGetToken() {
     })
 
     if (token) {
-      console.log("FCM Token:", token)
+      console.log("FCM 토큰을 발급받았습니다.")
       // 이 토큰을 서버에 저장해두고, 나중에 이걸로 푸시 보냄
-      fetch("save-pushToken", {
+      await fetch("save-pushToken", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -159,10 +174,10 @@ async function requestPermissionAndGetToken() {
         }),
       })
     } else {
-      console.log("No token available.")
+      console.log("사용 가능한 FCM 토큰이 없습니다.")
     }
   } catch (error) {
-    console.error("An error occurred while getting permission or token:", error)
+    console.error("푸시 알림 권한 또는 토큰 처리 실패:", error)
   }
 }
 

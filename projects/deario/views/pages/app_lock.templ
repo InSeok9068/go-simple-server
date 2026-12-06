@@ -13,6 +13,7 @@ templ AppLock() {
 			<link rel="manifest" href="/manifest.json"/>
 		</head>
 		<body data-app-lock-page="true">
+			@shared.StartAppearance()
 			@shared.Snackbar()
 			<main class="responsive app-lock-page">
 				<section class="app-lock-panel">

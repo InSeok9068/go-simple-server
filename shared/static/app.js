@@ -11,6 +11,10 @@ const appFontFamilies = {
   hahmlet: '"Hahmlet", "Gowun Batang", serif',
 }
 
+const earlyAppearance = document.currentScript?.hasAttribute(
+  "data-early-appearance",
+)
+const beerPaletteKey = "beerPalette:5.0.3"
 let initialAppAppearance
 
 function readAppAppearance() {
@@ -35,12 +39,65 @@ function applyAppFont(font) {
   style.setProperty("--font", fontFamily)
 }
 
+function readBeerPalette(color) {
+  try {
+    const cached = JSON.parse(localStorage.getItem(beerPaletteKey))
+    const isPalette = (value) =>
+      typeof value === "string" &&
+      /^(--[a-z0-9-]+:#[0-9a-f]{3,8};)+$/i.test(value)
+    if (
+      cached?.color === color &&
+      isPalette(cached.light) &&
+      isPalette(cached.dark)
+    ) {
+      return { light: cached.light, dark: cached.dark }
+    }
+  } catch {
+    // 캐시를 읽을 수 없으면 팔레트를 다시 계산합니다.
+  }
+}
+
+function applyBeerColor(color) {
+  const ui = window.ui
+  if (typeof ui !== "function") return
+  if (!earlyAppearance) return ui("theme", color)
+
+  const cached = readBeerPalette(color)
+  if (cached) return ui("theme", cached)
+
+  return Promise.resolve(ui("theme", color)).then((palette) => {
+    if (!palette?.light || !palette.dark) return
+    try {
+      localStorage.setItem(
+        beerPaletteKey,
+        JSON.stringify({ color, ...palette }),
+      )
+    } catch {
+      // 팔레트를 저장할 수 없어도 현재 화면에는 적용됩니다.
+    }
+  })
+}
+
+function applyBeerMode(mode) {
+  if (earlyAppearance) document.documentElement.style.colorScheme = mode
+  if (typeof window.ui === "function") {
+    window.ui("mode", mode)
+  } else if (earlyAppearance) {
+    document.body.classList.toggle("dark", mode === "dark")
+    document.body.classList.toggle("light", mode === "light")
+  }
+}
+
 function initializeAppAppearance() {
-  const settings = readAppAppearance()
-  applyAppFont(settings.font)
-  window.ui("mode", settings.mode)
-  window.ui("theme", settings.color)
-  initialAppAppearance = settings
+  return applyBeerColor(initialAppAppearance.color)
+}
+
+if (earlyAppearance) {
+  initialAppAppearance = readAppAppearance()
+  applyAppFont(initialAppAppearance.font)
+  applyBeerMode(initialAppAppearance.mode)
+  const palette = readBeerPalette(initialAppAppearance.color)
+  if (palette) document.body.style.cssText = palette[initialAppAppearance.mode]
 }
 
 document.addEventListener("alpine:init", () => {
@@ -60,22 +117,23 @@ document.addEventListener("alpine:init", () => {
     logout() {
       this.isAuthed = false
       this.user = null
-      localStorage.removeItem("authUser")
+      try {
+        localStorage.removeItem("authUser")
+      } catch {
+        // 저장소 접근 실패는 인증 상태에 영향을 주지 않습니다.
+      }
     },
   })
 
-  const saved = localStorage.getItem("authUser")
-  if (saved) {
-    try {
-      Alpine.store("auth").login(JSON.parse(saved))
-    } catch (e) {
-      console.error("localStorage parse error", e)
-      localStorage.removeItem("authUser")
-    }
+  try {
+    const saved = localStorage.getItem("authUser")
+    if (saved) Alpine.store("auth").login(JSON.parse(saved))
+  } catch {
+    Alpine.store("auth").logout()
   }
 
   Alpine.store("notification", {
-    permission: Notification.permission === "granted",
+    permission: window.Notification?.permission === "granted",
   })
 
   Alpine.store("snackbar", {
@@ -155,15 +213,15 @@ document.addEventListener("alpine:init", () => {
     value: appearance.mode,
     color: appearance.color,
     init() {
-      if (!initialAppAppearance && typeof window.ui === "function") {
-        window.ui("mode", this.value)
-        window.ui("theme", this.color)
+      if (!initialAppAppearance) {
+        applyBeerMode(this.value)
+        applyBeerColor(this.color)
       }
       this.applyFlatpickrTheme(this.value)
     },
     set(theme) {
       this.value = theme
-      window.ui("mode", theme)
+      applyBeerMode(theme)
       try {
         localStorage.setItem("theme", theme)
       } catch (e) {
@@ -173,7 +231,7 @@ document.addEventListener("alpine:init", () => {
     },
     setColor(color) {
       this.color = color
-      window.ui("theme", color)
+      applyBeerColor(color)
       try {
         localStorage.setItem("themeColor", color)
       } catch (e) {
@@ -185,18 +243,14 @@ document.addEventListener("alpine:init", () => {
     },
     applyFlatpickrTheme(theme) {
       const id = "flatpickr-dark"
-      const href =
-        "https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/themes/dark.css"
-      const onError =
-        "this.onerror=null;this.href='shared/static/lib/dark.css';"
+      if (earlyAppearance && !document.getElementById("calendar-picker")) return
       const link = document.getElementById(id)
       if (theme === "dark") {
         if (!link) {
           const tag = document.createElement("link")
           tag.id = id
           tag.rel = "stylesheet"
-          tag.href = href
-          tag.onerror = onError
+          tag.href = "/shared/static/lib/dark.css"
           document.head.appendChild(tag)
         }
       } else if (link) {
@@ -206,7 +260,7 @@ document.addEventListener("alpine:init", () => {
   })
 })
 
-htmx.on("htmx:afterRequest", (event) => {
+document.addEventListener("htmx:afterRequest", (event) => {
   const contentType = (
     event.detail.xhr.getResponseHeader("Content-Type") || ""
   ).toLowerCase()
@@ -237,7 +291,7 @@ htmx.on("htmx:afterRequest", (event) => {
   }
 })
 
-htmx.on("htmx:configRequest", (event) => {
+document.addEventListener("htmx:configRequest", (event) => {
   const match = getCookie("_csrf")
   if (match) {
     event.detail.headers["X-CSRF-Token"] = match

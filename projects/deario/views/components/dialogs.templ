@@ -100,7 +100,7 @@ templ CalendarDialog() {
 	<dialog id="calendar-dialog" class="bottom">
 		<h5>달력</h5>
 		<div class="space"></div>
-		<div id="calendar-picker"></div>
+		<div id="calendar-picker" hx-sync="#diary-main:drop"></div>
 		<nav class="right-align">
 			<button class="surface-variant" type="button" data-ui="#calendar-dialog">닫기</button>
 		</nav>

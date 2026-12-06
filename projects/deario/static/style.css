@@ -1,5 +1,13 @@
 @import "markdown.css";
 
+@font-face {
+  font-family: "Deario Symbols";
+  src: url("/shared/static/lib/material-symbols-outlined.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+}
+
 /* 나눔스퀘어라운드 */
 @font-face {
   font-family: "NanumSquareRound";
@@ -70,6 +78,7 @@
     "Pretendard Variable", Pretendard, "Noto Sans KR", "Apple SD Gothic Neo",
     "Malgun Gothic", sans-serif;
   --font: var(--font-family);
+  --font-icon: "Deario Symbols";
 }
 
 body {

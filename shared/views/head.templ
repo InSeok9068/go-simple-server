@@ -29,7 +29,7 @@ templ HeadsDefault(title string) {
 templ HeadsCustom() {
 	<link rel="stylesheet" href="/shared/static/style.css"/>
 	<link rel="stylesheet" href="/static/style.css"/>
-	<script src="/shared/static/app.js?v=20261206-appearance"></script>
+	<script src="/shared/static/app.js?v=20261206-appearance2"></script>
 }
 
 templ beerStylesheet() {
@@ -46,11 +46,21 @@ templ HeadsWithBeer(title string) {
 }
 
 templ HeadsWithBeerEarlyAppearance(title string) {
-	<link rel="preload" as="font" type="font/woff2" href="https://cdn.jsdelivr.net/npm/beercss@5.0.3/dist/cdn/material-symbols-outlined.woff2" crossorigin/>
-	@beerStylesheet()
-	<script type="module" blocking="render" src="/shared/static/app-appearance.js"></script>
-	@HeadsDefault(title)
-	@HeadsCustom()
+	<meta name="viewport" content="width=device-width, initial-scale=1"/>
+	<link rel="icon" href="/shared/static/favicon.ico"/>
+	<link rel="preload" as="font" type="font/woff2" href="/shared/static/lib/material-symbols-outlined.woff2" crossorigin/>
+	<link rel="stylesheet" href="/shared/static/lib/beer.min.css"/>
+	<link rel="stylesheet" href="/shared/static/lib/open-props.min.css"/>
+	<link rel="stylesheet" href="/shared/static/style.css"/>
+
+	<script src="/shared/static/lib/htmx.min.js" defer></script>
+	<script type="module" blocking="render" src="/shared/static/app-appearance.js?v=2"></script>
+	<script src="/shared/static/lib/cdn.min.js" defer></script>
+	<title>{ title }</title>
+}
+
+templ StartAppearance() {
+	<script src="/shared/static/app.js?v=20261206-appearance2" data-early-appearance></script>
 }
 
 // Bulma

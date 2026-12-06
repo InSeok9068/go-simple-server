@@ -5,10 +5,11 @@ import shared "simple-server/shared/views"
 templ AppearanceHead(title string) {
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 	@shared.HeadsWithBeerEarlyAppearance(title)
+	<link rel="stylesheet" href="/static/style.css?v=deario-symbols"/>
 	@shared.HeadsWithGoogleFonts("Noto Sans KR:wght@100..900", "Noto Serif KR:wght@100..900", "Gowun Dodum", "Gowun Batang:wght@400;700", "Hahmlet:wght@100..900")
 }
 
-templ AppHeader() {
+templ AppHeader(isAuthenticated bool) {
 	<header class="fixed primary">
 		<nav>
 			<a class="max" href="/">
@@ -17,12 +18,15 @@ templ AppHeader() {
 			<button class="transparent circle" data-ui="#search-dialog">
 				<i>search</i>
 			</button>
-			<a id="login" href="/login" x-data="" x-show="!$store.auth.isAuthed">
-				로그인
-			</a>
-			<a id="logout" href="#" x-data="" x-show="$store.auth.isAuthed" data-deario-logout>
-				로그아웃
-			</a>
+			if isAuthenticated {
+				<a id="logout" href="#" data-deario-logout>
+					로그아웃
+				</a>
+			} else {
+				<a id="login" href="/login">
+					로그인
+				</a>
+			}
 		</nav>
 	</header>
 	<dialog id="search-dialog">

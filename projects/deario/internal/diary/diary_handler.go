@@ -26,10 +26,13 @@ func IndexPage(c echo.Context) error {
 	}
 
 	c.Response().Header().Set(echo.HeaderCacheControl, "no-store")
-	uid, _ := authutil.SessionUID(c)
-
-	if uid == "" {
-		return pages.Index(os.Getenv("APP_TITLE"), date, "", "0", false, false).Render(c.Request().Context(), c.Response().Writer)
+	partial := c.Request().Header.Get("HX-Request") == "true" && c.Request().Header.Get("HX-Target") == "diary-main"
+	uid, authErr := authutil.SessionUID(c)
+	if authErr != nil {
+		if partial {
+			return authErr
+		}
+		return pages.Index(os.Getenv("APP_TITLE"), date, "", "0", false, false, false).Render(c.Request().Context(), c.Response().Writer)
 	}
 
 	queries, err := db.GetQueries()
@@ -50,7 +53,11 @@ func IndexPage(c echo.Context) error {
 	hasAIData := errDiary == nil && hasDiaryAIData(diary)
 	hasImageData := errDiary == nil && hasDiaryImageData(diary)
 
-	return pages.Index(os.Getenv("APP_TITLE"), date, diary.Content, mood, hasAIData, hasImageData).Render(c.Request().Context(), c.Response().Writer)
+	if partial {
+		c.Response().Header().Set("HX-Push-Url", "/?date="+date)
+		return pages.DiaryDay(date, diary.Content, mood, hasAIData, hasImageData).Render(c.Request().Context(), c.Response().Writer)
+	}
+	return pages.Index(os.Getenv("APP_TITLE"), date, diary.Content, mood, hasAIData, hasImageData, true).Render(c.Request().Context(), c.Response().Writer)
 }
 
 // GetDiary는 특정 날짜의 일기를 조회한다.

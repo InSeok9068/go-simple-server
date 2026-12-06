@@ -19,6 +19,7 @@
   document.addEventListener("alpine:init", registerSaveStore)
   document.addEventListener("click", handleLogoutClick)
   document.addEventListener("click", handleAiReportClick)
+  document.addEventListener("click", handleDiaryDateClick)
   document.addEventListener("input", handleDiaryInput)
   document.addEventListener("htmx:beforeRequest", trackDiarySaveRequest)
   document.addEventListener("htmx:beforeRequest", preserveUnsavedDiary)
@@ -52,7 +53,13 @@
     if (!trigger) return
 
     event.preventDefault()
-    window.logoutUser?.()
+    if (typeof window.logoutUser === "function") {
+      window.logoutUser()
+    } else {
+      showError(
+        "로그아웃 기능을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.",
+      )
+    }
   }
 
   function handleAiReportClick(event) {
@@ -61,6 +68,24 @@
 
     event.preventDefault()
     showInfo("AI 상담 리포트는 준비 중인 기능입니다.")
+  }
+
+  function handleDiaryDateClick(event) {
+    if (
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey
+    )
+      return
+    const link = event.target.closest?.("[data-deario-date-link]")
+    const target = document.getElementById("diary-main")
+    if (!link || !target || !window.htmx) return
+
+    event.preventDefault()
+    htmx.ajax("GET", link.href, { source: link, target, swap: "outerHTML" })
   }
 
   function handleDiaryInput(event) {
@@ -154,6 +179,13 @@
       diaryRevision++
       initSwipeNavigation()
       initDialogLoading()
+      for (const id of [
+        "calendar-dialog",
+        "diary-list-dialog",
+        "search-dialog",
+      ]) {
+        if (document.getElementById(id)?.open) window.ui?.(`#${id}`)
+      }
       return
     }
     if (
@@ -272,11 +304,11 @@
       .set({ direction: Hammer.DIRECTION_HORIZONTAL, threshold: 60 })
 
     swipeNavigation.on("swipeleft", () => {
-      if (next) location.href = next.href
+      next?.click()
     })
 
     swipeNavigation.on("swiperight", () => {
-      if (prev) location.href = prev.href
+      prev?.click()
     })
   }
 })()

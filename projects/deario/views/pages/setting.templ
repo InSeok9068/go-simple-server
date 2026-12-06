@@ -8,7 +8,7 @@ import (
 	shared "simple-server/shared/views"
 )
 
-templ Setting(userSetting db.UserSetting) {
+templ Setting(userSetting db.UserSetting, isAuthenticated bool) {
 	<!DOCTYPE html>
 	<html lang="ko">
 		<head>
@@ -20,8 +20,9 @@ templ Setting(userSetting db.UserSetting) {
 			<script src="/static/app_lock.js"></script>
 		</head>
 		<body>
+			@shared.StartAppearance()
 			@shared.Snackbar()
-			@layout.AppHeader()
+			@layout.AppHeader(isAuthenticated)
 			<main class="responsive deario-settings-page">
 				<form hx-post="/setting" hx-swap="none" data-deario-after="toast" data-deario-message="저장 되었습니다.">
 					<fieldset>

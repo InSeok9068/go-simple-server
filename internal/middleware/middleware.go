@@ -17,7 +17,6 @@ import (
 	"github.com/labstack/echo/v4"
 	"github.com/labstack/echo/v4/middleware"
 	"go.opentelemetry.io/contrib/instrumentation/github.com/labstack/echo/otelecho"
-	"golang.org/x/time/rate"
 )
 
 func RegisterCommonMiddleware(e *echo.Echo) error {
@@ -66,8 +65,8 @@ func RegisterCommonMiddleware(e *echo.Echo) error {
 
 	// 5) QoS/용량 제한: 비용 큰 작업 전에 컷
 	if config.IsProdEnv() {
-		e.Use(middleware.RateLimiter(middleware.NewRateLimiterMemoryStore(rate.Limit(20)))) // 1초당 20회
-		e.Use(middleware.Gzip())                                                            // 응답 압축 (거부될 요청은 레이트리미터가 먼저 컷)
+		e.Use(splitRateLimiter())
+		e.Use(middleware.Gzip()) // 응답 압축 (거부될 요청은 레이트리미터가 먼저 컷)
 	}
 	e.Use(middleware.BodyLimit("5M"))
 
@@ -110,6 +109,41 @@ func RegisterCommonMiddleware(e *echo.Echo) error {
 	debugGroup.GET("/vars/ui", echo.WrapHandler(http.HandlerFunc(debug.VarsUI)))
 
 	return nil
+}
+
+func splitRateLimiter() echo.MiddlewareFunc {
+	app := middleware.RateLimiter(middleware.NewRateLimiterMemoryStore(20))
+	// 첫 화면에서 여러 정적 파일을 동시에 가져와도 앱 요청 한도를 소모하지 않는다.
+	static := middleware.RateLimiter(middleware.NewRateLimiterMemoryStore(100))
+	return func(next echo.HandlerFunc) echo.HandlerFunc {
+		appHandler, staticHandler := app(next), static(next)
+		return func(c echo.Context) error {
+			if isStaticResourceRequest(c) {
+				return staticHandler(c)
+			}
+			return appHandler(c)
+		}
+	}
+}
+
+func isStaticResourceRequest(c echo.Context) bool {
+	req := c.Request()
+	if req.Method != http.MethodGet && req.Method != http.MethodHead {
+		return false
+	}
+
+	// StaticFS는 끝에 '*'만 붙이므로 실제 요청의 경로 경계도 확인한다.
+	path := echo.GetPath(req)
+	switch c.Path() {
+	case "/static*":
+		return strings.HasPrefix(path, "/static/")
+	case "/shared/static*":
+		return strings.HasPrefix(path, "/shared/static/")
+	case "/favicon.ico", "/manifest.json*", "/firebase-messaging-sw.js*":
+		return path == strings.TrimSuffix(c.Path(), "*")
+	default:
+		return false
+	}
 }
 
 func isSkippedPath(path string) bool {

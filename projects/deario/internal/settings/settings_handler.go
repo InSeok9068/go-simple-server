@@ -57,7 +57,7 @@ func SettingsPage(c echo.Context) error {
 		}
 	}
 
-	return pages.Setting(userSetting).Render(c.Request().Context(), c.Response().Writer)
+	return pages.Setting(userSetting, true).Render(c.Request().Context(), c.Response().Writer)
 }
 
 // UpdateSettings는 사용자 설정을 저장한다.

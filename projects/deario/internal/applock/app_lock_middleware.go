@@ -22,7 +22,8 @@ func GuardIndex(next echo.HandlerFunc) echo.HandlerFunc {
 			return err
 		}
 		if locked {
-			return pages.AppLock().Render(c.Request().Context(), c.Response().Writer)
+			c.Response().Header().Set(echo.HeaderCacheControl, "no-store")
+			return lockedResponse(c)
 		}
 
 		return next(c)

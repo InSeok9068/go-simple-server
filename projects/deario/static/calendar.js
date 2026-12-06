@@ -18,9 +18,14 @@
       locale: "ko",
       defaultDate: selectedDate(),
       onChange: (_selectedDates, dateStr) => {
-        if (dateStr) {
-          location.href = `/?date=${dateStr}`
+        if (!dateStr) return
+        const target = document.getElementById("diary-main")
+        const url = `/?date=${dateStr}`
+        if (!target || !window.htmx) {
+          location.href = url
+          return
         }
+        htmx.ajax("GET", url, { source: el, target, swap: "outerHTML" })
       },
       onMonthChange: (_selectedDates, _dateStr, instance) => {
         loadDiaryDates(instance)
