@@ -121,20 +121,20 @@ check_frontend() {
     print_step "프론트엔드 라이브러리 버전 확인 중..."
 
     frontend_libs=(
-        "htmx.org|2.0.10|https://cdn.jsdelivr.net/npm/htmx.org@%s/dist/htmx.min.js"
+        "htmx.org|2.0.11|https://cdn.jsdelivr.net/npm/htmx.org@%s/dist/htmx.min.js"
         "htmx-ext-alpine-morph|2.0.2|https://cdn.jsdelivr.net/npm/htmx-ext-alpine-morph@%s/alpine-morph.js"
-        "@alpinejs/persist|3.17.2|https://cdn.jsdelivr.net/npm/@alpinejs/persist@%s/dist/cdn.min.js"
-        "@alpinejs/morph|3.17.2|https://cdn.jsdelivr.net/npm/@alpinejs/morph@%s/dist/cdn.min.js"
-        "alpinejs|3.17.2|https://cdn.jsdelivr.net/npm/alpinejs@%s/dist/cdn.min.js"
+        "@alpinejs/persist|3.17.6|https://cdn.jsdelivr.net/npm/@alpinejs/persist@%s/dist/cdn.min.js"
+        "@alpinejs/morph|3.17.6|https://cdn.jsdelivr.net/npm/@alpinejs/morph@%s/dist/cdn.min.js"
+        "alpinejs|3.17.6|https://cdn.jsdelivr.net/npm/alpinejs@%s/dist/cdn.min.js"
         "beercss|5.0.3|https://cdn.jsdelivr.net/npm/beercss@%s/dist/cdn/beer.min.js"
         "open-props|1.7.23|https://cdn.jsdelivr.net/npm/open-props@%s/open-props.min.css"
         "bulma|1.0.4|https://cdn.jsdelivr.net/npm/bulma@%s/css/bulma.min.css"
         "@picocss/pico|2.1.1|https://cdn.jsdelivr.net/npm/@picocss/pico@%s/css/pico.classless.min.css"
-        "material-dynamic-colors|1.1.4|https://cdn.jsdelivr.net/npm/material-dynamic-colors@%s/dist/cdn/material-dynamic-colors.min.js"
+        "material-dynamic-colors|1.2.0|https://cdn.jsdelivr.net/npm/material-dynamic-colors@%s/dist/cdn/material-dynamic-colors.min.js"
         "flatpickr|4.6.13|https://cdn.jsdelivr.net/npm/flatpickr@%s/dist/flatpickr.min.css"
-        "chart.js|4.5.1|https://cdn.jsdelivr.net/npm/chart.js@%s"
-        "marked|18.0.0|https://cdn.jsdelivr.net/npm/marked@%s/lib/marked.umd.js"
-        "hammerjs|2.0.8|https://cdn.jsdelivr.net/npm/hammerjs@%s/hammer.min.js"
+        "chart.js|4.6.3|https://cdn.jsdelivr.net/npm/chart.js@%s/dist/chart.umd.min.js"
+        "marked|18.4.1|https://cdn.jsdelivr.net/npm/marked@%s/lib/marked.umd.js"
+        "hammerjs|2.0.10|https://cdn.jsdelivr.net/npm/hammerjs@%s/hammer.min.js"
     )
 
     for entry in "${frontend_libs[@]}"; do

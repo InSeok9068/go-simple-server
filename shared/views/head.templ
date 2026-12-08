@@ -13,11 +13,11 @@ templ HeadsDefault(title string) {
 		href="https://cdn.jsdelivr.net/npm/open-props@1.7.23/open-props.min.css"
 		onerror="this.onerror=null;this.href='shared/static/lib/open-props.min.css';"
 	/>
-	<script src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.10/dist/htmx.min.js" onerror="this.onerror=null;this.src='shared/static/lib/htmx.min.js';"></script>
+	<script src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.11/dist/htmx.min.js" onerror="this.onerror=null;this.src='shared/static/lib/htmx.min.js';"></script>
 	<script src="https://cdn.jsdelivr.net/npm/htmx-ext-alpine-morph@2.0.2/alpine-morph.js" onerror="this.onerror=null;this.src='shared/static/lib/alpine-morph.js';"></script>
-	<script src="https://cdn.jsdelivr.net/npm/@alpinejs/persist@3.17.2/dist/cdn.min.js" defer onerror="this.onerror=null;this.src='shared/static/lib/persist.cdn.min.js';"></script>
-	<script src="https://cdn.jsdelivr.net/npm/@alpinejs/morph@3.17.2/dist/cdn.min.js" defer onerror="this.onerror=null;this.src='shared/static/lib/morph.cdn.min.js';"></script>
-	<script src="https://cdn.jsdelivr.net/npm/alpinejs@3.17.2/dist/cdn.min.js" defer onerror="this.onerror=null;this.src='shared/static/lib/cdn.min.js';"></script>
+	<script src="https://cdn.jsdelivr.net/npm/@alpinejs/persist@3.17.6/dist/cdn.min.js" defer onerror="this.onerror=null;this.src='shared/static/lib/persist.cdn.min.js';"></script>
+	<script src="https://cdn.jsdelivr.net/npm/@alpinejs/morph@3.17.6/dist/cdn.min.js" defer onerror="this.onerror=null;this.src='shared/static/lib/morph.cdn.min.js';"></script>
+	<script src="https://cdn.jsdelivr.net/npm/alpinejs@3.17.6/dist/cdn.min.js" defer onerror="this.onerror=null;this.src='shared/static/lib/cdn.min.js';"></script>
 	<title>{ title }</title>
 	if config.IsDevEnv() {
 		<script defer>
@@ -40,7 +40,7 @@ templ beerStylesheet() {
 templ HeadsWithBeer(title string) {
 	@beerStylesheet()
 	<script type="module" src="https://cdn.jsdelivr.net/npm/beercss@5.0.3/dist/cdn/beer.min.js" onerror="this.onerror=null;this.src='shared/static/lib/beer.min.js';"></script>
-	<script type="module" src="https://cdn.jsdelivr.net/npm/material-dynamic-colors@1.1.4/dist/cdn/material-dynamic-colors.min.js" onerror="this.onerror=null;this.src='shared/static/lib/material-dynamic-colors.min.js';"></script>
+	<script type="module" src="https://cdn.jsdelivr.net/npm/material-dynamic-colors@1.2.0/dist/cdn/material-dynamic-colors.min.js" onerror="this.onerror=null;this.src='shared/static/lib/material-dynamic-colors.min.js';"></script>
 	@HeadsDefault(title)
 	@HeadsCustom()
 }
@@ -130,13 +130,13 @@ templ HeadsWithFlatpickr() {
 }
 
 templ HeadsWithMarked() {
-	<script src="https://cdn.jsdelivr.net/npm/marked@18.0.0/lib/marked.umd.js" onerror="this.onerror=null;this.src='shared/static/lib/marked.umd.js';"></script>
+	<script src="https://cdn.jsdelivr.net/npm/marked@18.4.1/lib/marked.umd.js" onerror="this.onerror=null;this.src='shared/static/lib/marked.umd.js';"></script>
 }
 
 templ HeadsWithChartJS() {
-	<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1" onerror="this.onerror=null;this.src='shared/static/lib/chart.js';"></script>
+	<script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js" onerror="this.onerror=null;this.src='shared/static/lib/chart.js';"></script>
 }
 
 templ HeadsWithHammer() {
-	<script src="https://cdn.jsdelivr.net/npm/hammerjs@2.0.8/hammer.min.js" onerror="this.onerror=null;this.src='shared/static/lib/hammer.min.js';"></script>
+	<script src="https://cdn.jsdelivr.net/npm/hammerjs@2.0.10/hammer.min.js" onerror="this.onerror=null;this.src='shared/static/lib/hammer.min.js';"></script>
 }
