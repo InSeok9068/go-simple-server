@@ -123,7 +123,7 @@ func setUpServer() *echo.Echo {
 	authGroup.POST("/ai-feedback", ai.GenerateAIFeedback)
 	authGroup.POST("/ai-feedback/save", ai.SaveAIFeedback)
 	authGroup.DELETE("/ai-feedback", ai.DeleteAIFeedback)
-	authGroup.POST("/ai-report", ai.GenerateAIReport)
+
 	authGroup.POST("/save-pushToken", notification.RegisterPushToken)
 	authGroup.GET("/setting", settings.SettingsPage)
 	authGroup.POST("/setting", settings.UpdateSettings)
@@ -140,14 +140,9 @@ func setUpServer() *echo.Echo {
 		slog.Error("푸시 큐 초기화 실패", "error", err)
 		os.Exit(1)
 	}
-	if err := notification.InitAIReportQueue(); err != nil {
-		slog.Error("AI 리포트 큐 초기화 실패", "error", err)
-		os.Exit(1)
-	}
 
 	/* 큐 리시버 */
-	go notification.PushSendJob()         // 알기 작성 알림 푸시 리시버
-	go notification.GenerateAIReportJob() // AI 리포트 생성 리시버
+	go notification.PushSendJob() // 일기 작성 알림 푸시 리시버
 	/* 큐 리시버 */
 
 	/* 스케줄 */

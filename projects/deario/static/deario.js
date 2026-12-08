@@ -2,6 +2,7 @@
   const DIARY_INPUT = "[data-deario-diary-input]"
   const saveRequests = new WeakMap()
   let diaryRevision = 0
+  let displayedDiaryDate
   let swipeNavigation
 
   const DATA_DOT_CLASS = "diary-data-dot"
@@ -18,7 +19,7 @@
 
   document.addEventListener("alpine:init", registerSaveStore)
   document.addEventListener("click", handleLogoutClick)
-  document.addEventListener("click", handleAiReportClick)
+
   document.addEventListener("click", handleDiaryDateClick)
   document.addEventListener("input", handleDiaryInput)
   document.addEventListener("htmx:beforeRequest", trackDiarySaveRequest)
@@ -29,7 +30,11 @@
   document.addEventListener("htmx:afterOnLoad", handleHtmxAfterOnLoad)
   document.addEventListener("htmx:afterSwap", handleHtmxAfterSwap)
   document.addEventListener("htmx:afterSettle", handleDiaryDaySettled)
-  document.addEventListener("DOMContentLoaded", initSwipeNavigation)
+  document.addEventListener("DOMContentLoaded", () => {
+    displayedDiaryDate =
+      document.getElementById("diary-main")?.dataset.dearioDate
+    initSwipeNavigation()
+  })
   document.addEventListener("DOMContentLoaded", initDialogLoading)
 
   function registerSaveStore() {
@@ -61,14 +66,6 @@
         "로그아웃 기능을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.",
       )
     }
-  }
-
-  function handleAiReportClick(event) {
-    const trigger = event.target.closest?.("[data-deario-ai-report]")
-    if (!trigger) return
-
-    event.preventDefault()
-    showInfo("AI 상담 리포트는 준비 중인 기능입니다.")
   }
 
   function handleDiaryDateClick(event) {
@@ -176,6 +173,22 @@
 
   function handleDiaryDaySettled(event) {
     if (event.target.id !== "diary-main") return
+
+    const date = event.target.dataset.dearioDate
+    const dateChanged =
+      displayedDiaryDate && date && date !== displayedDiaryDate
+    displayedDiaryDate = date
+    if (
+      dateChanged &&
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      event.target
+        .querySelector(DIARY_INPUT)
+        ?.animate?.([{ opacity: 0.55 }, { opacity: 1 }], {
+          duration: 150,
+          easing: "ease-out",
+        })
+    }
 
     diaryRevision++
     // HTMX가 교체된 요소의 속성을 반영한 뒤 Hammer의 터치 스타일을 설정합니다.

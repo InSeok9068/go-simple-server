@@ -11,7 +11,7 @@ import (
 	"simple-server/pkg/util/authutil"
 	"simple-server/projects/deario/db"
 	"simple-server/projects/deario/internal/deariodate"
-	"simple-server/projects/deario/internal/notification"
+
 	"simple-server/projects/deario/views/components"
 
 	"github.com/labstack/echo/v4"
@@ -251,19 +251,4 @@ func aiFeedbackInstruction(typeValue string) (string, error) {
 	default:
 		return "", echo.NewHTTPError(http.StatusBadRequest, "일기요정 요청 유형이 올바르지 않습니다.")
 	}
-}
-
-// GenerateAIReport AI 상담 리포트를 생성한다.
-func GenerateAIReport(c echo.Context) error {
-	uid, err := authutil.SessionUID(c)
-	if err != nil {
-		return err
-	}
-
-	// 큐에 작업 추가
-	if err := notification.EnqueueAIReport(c.Request().Context(), uid); err != nil {
-		slog.Error("AI 리포트 발송 실패", "error", err)
-	}
-
-	return c.NoContent(http.StatusAccepted)
 }
