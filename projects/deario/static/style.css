@@ -109,6 +109,12 @@ body {
   pointer-events: none;
 }
 
+/* BeerCSS 하단 메뉴(z-index: 100)가 이미지 창과 배경을 덮지 않도록 합니다. */
+.overlay:has(+ #diary-image-dialog),
+#diary-image-dialog {
+  z-index: 101;
+}
+
 .gap-08 {
   gap: 0.8rem;
 }
