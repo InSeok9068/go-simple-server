@@ -20,7 +20,7 @@ templ DiaryNavigation(date string) {
 		<a id="next-day" data-deario-date-link hx-sync="#diary-main:drop" href={ fmt.Sprintf("/?date=%s", dateutil.MustAddDaysToDate(date, 1)) }>
 			<i class="large">keyboard_arrow_right</i>
 		</a>
-		<button class="chip" data-ui="#calendar-dialog">
+		<button class="chip" data-ui="#calendar-dialog" data-deario-date-chip>
 			<i>calendar_month</i>
 			<span class="bold">{ views.DateView(date) }</span>
 		</button>

@@ -11,7 +11,6 @@ templ Statistic(isAuthenticated bool) {
 		<head>
 			@layout.AppearanceHead("통계")
 			@shared.HeadsWithFirebaseAuth()
-
 			<script defer src="/shared/static/lib/chart.js"></script>
 			<link rel="manifest" href="/manifest.json"/>
 			<script src="/static/app_lock.js"></script>
@@ -27,7 +26,6 @@ templ Statistic(isAuthenticated bool) {
 				<canvas id="countChart"></canvas>
 				<h5>월별 기분 분포</h5>
 				<canvas id="moodStackChart"></canvas>
-
 			</main>
 		</body>
 	</html>

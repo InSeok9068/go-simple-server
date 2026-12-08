@@ -12,7 +12,6 @@ templ Index(title string, date string, content string, mood string, hasAIData bo
 		<head>
 			@layout.AppearanceHead(title)
 			@shared.HeadsWithFirebaseAuth()
-
 			<link rel="stylesheet" href="/shared/static/lib/flatpickr.min.css"/>
 			<script defer src="/shared/static/lib/flatpickr.min.js"></script>
 			<script defer src="/shared/static/lib/ko.js"></script>
@@ -21,7 +20,7 @@ templ Index(title string, date string, content string, mood string, hasAIData bo
 			<meta name="description" content="AI 피드백 일기 서비스"/>
 			<meta name="htmx-config" content='{"refreshOnHistoryMiss":true}'/>
 			<link rel="manifest" href="/manifest.json"/>
-			<script src="/static/deario.js?v=diary-date-fade"></script>
+			<script src="/static/deario.js?v=diary-date-chip"></script>
 			<script src="/static/app_lock.js"></script>
 			<script src="/static/calendar.js?v=diary-navigation"></script>
 			<script src="/static/voice.js"></script>

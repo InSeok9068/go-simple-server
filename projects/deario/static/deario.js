@@ -182,12 +182,14 @@
       dateChanged &&
       !window.matchMedia("(prefers-reduced-motion: reduce)").matches
     ) {
-      event.target
-        .querySelector(DIARY_INPUT)
-        ?.animate?.([{ opacity: 0.55 }, { opacity: 1 }], {
-          duration: 150,
-          easing: "ease-out",
-        })
+      const chip = event.target.querySelector("[data-deario-date-chip]")
+      chip?.animate?.(
+        [
+          { backgroundColor: "var(--primary-container)" },
+          { backgroundColor: getComputedStyle(chip).backgroundColor },
+        ],
+        { duration: 320, easing: "ease-out" },
+      )
     }
 
     diaryRevision++
