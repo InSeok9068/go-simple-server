@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"os"
 	"simple-server/pkg/util/stringutil"
+	"sync"
 	"time"
 
 	hostinstrumentation "go.opentelemetry.io/contrib/instrumentation/host"
@@ -265,17 +266,13 @@ func ShutdownTracer(ctx context.Context) {
 }
 
 // setupHTTPInstrumentation은 HTTP 트랜스포트를 OTel HTTP 인터셉터로 래핑합니다.
-func setupHTTPInstrumentation() {
+var setupHTTPInstrumentation = sync.OnceFunc(func() {
 	base := http.DefaultTransport
 	if base == nil {
 		base = &http.Transport{}
 	}
-	if _, ok := base.(*otelhttp.Transport); ok {
-		http.DefaultTransport = base
-		return
-	}
 	http.DefaultTransport = otelhttp.NewTransport(base)
-}
+})
 
 // ensureRemoteReady는 핑 전송으로 원격 경로를 검증하고,
 // 성공 시 런타임/호스트 메트릭 수집을 시작합니다. 실패 시 로컬 폴백합니다.

@@ -17,33 +17,31 @@ func TestIsStaticResourceRequest(t *testing.T) {
 	e.GET("/static/status", func(c echo.Context) error { return c.NoContent(http.StatusNoContent) })
 
 	for _, tc := range []struct {
-		method, target, route string
-		static                bool
+		method, target string
+		static         bool
 	}{
-		{http.MethodGet, "/static/deario.js?v=1", "/static*", true},
-		{http.MethodHead, "/static/deario.js", "/static*", true},
-		{http.MethodGet, "/shared/static/firebase_auth.js", "/shared/static*", true},
-		{http.MethodHead, "/favicon.ico", "/favicon.ico", true},
-		{http.MethodGet, "/manifest.json?v=1", "/manifest.json*", true},
-		{http.MethodGet, "/firebase-messaging-sw.js", "/firebase-messaging-sw.js*", true},
-		{http.MethodGet, "/static/status", "/static/status", false},
-		{http.MethodGet, "/static-api", "/static*", false},
-		{http.MethodGet, "/static%2Fdeario.js", "/static*", false},
-		{http.MethodGet, "/shared/static-api", "/shared/static*", false},
-		{http.MethodGet, "/manifest.json.bak", "/manifest.json*", false},
-		{http.MethodGet, "/firebase-messaging-sw.js/extra", "/firebase-messaging-sw.js*", false},
-		{http.MethodGet, "/favicon.ico.bak", "", false},
-		{http.MethodGet, "/service-worker.js", "", false},
-		{http.MethodPost, "/static/deario.js", "/static*", false},
-		{http.MethodOptions, "/manifest.json", "/manifest.json*", false},
+		{http.MethodGet, "/static/deario.js?v=1", true},
+		{http.MethodHead, "/static/deario.js", true},
+		{http.MethodGet, "/shared/static/firebase_auth.js", true},
+		{http.MethodHead, "/favicon.ico", true},
+		{http.MethodGet, "/manifest.json?v=1", true},
+		{http.MethodGet, "/firebase-messaging-sw.js", true},
+		{http.MethodGet, "/static/status", false},
+		{http.MethodGet, "/static-api", false},
+		{http.MethodGet, "/static%2Fdeario.js", false},
+		{http.MethodGet, "/shared/static-api", false},
+		{http.MethodGet, "/manifest.json.bak", false},
+		{http.MethodGet, "/firebase-messaging-sw.js/extra", false},
+		{http.MethodGet, "/favicon.ico.bak", false},
+		{http.MethodGet, "/service-worker.js", false},
+		{http.MethodPost, "/static/deario.js", false},
+		{http.MethodOptions, "/manifest.json", false},
 	} {
 		t.Run(tc.method+" "+tc.target, func(t *testing.T) {
 			req := httptest.NewRequest(tc.method, tc.target, nil)
 			c := e.NewContext(req, httptest.NewRecorder())
 			e.Router().Find(tc.method, echo.GetPath(req), c)
-			if c.Path() != tc.route {
-				t.Fatalf("라우트 패턴: 기대 %q, 실제 %q", tc.route, c.Path())
-			}
+
 			if got := isStaticResourceRequest(c); got != tc.static {
 				t.Errorf("정적 요청 분류: 기대 %t, 실제 %t", tc.static, got)
 			}

@@ -132,15 +132,14 @@ func isStaticResourceRequest(c echo.Context) bool {
 		return false
 	}
 
-	// StaticFS는 끝에 '*'만 붙이므로 실제 요청의 경로 경계도 확인한다.
 	path := echo.GetPath(req)
 	switch c.Path() {
-	case "/static*":
+	case "/static/*":
 		return strings.HasPrefix(path, "/static/")
-	case "/shared/static*":
+	case "/shared/static/*":
 		return strings.HasPrefix(path, "/shared/static/")
-	case "/favicon.ico", "/manifest.json*", "/firebase-messaging-sw.js*":
-		return path == strings.TrimSuffix(c.Path(), "*")
+	case "/favicon.ico", "/manifest.json", "/firebase-messaging-sw.js":
+		return path == c.Path()
 	default:
 		return false
 	}
@@ -148,7 +147,7 @@ func isStaticResourceRequest(c echo.Context) bool {
 
 func isSkippedPath(path string) bool {
 	// 추적에서 제외할 경로/패턴의 접두어 목록
-	// c.Path()가 라우트 패턴("/static*")을 반환하는 경우도 고려해 '*'가 포함된 접두어도 함께 둔다.
+	// c.Path()의 와일드카드 라우트 패턴도 포함한다.
 	prefixes := []string{
 		"/metrics",
 		"/metrics*",
