@@ -28,6 +28,7 @@
   document.addEventListener("htmx:afterRequest", handleImageLoadFailure)
   document.addEventListener("htmx:afterOnLoad", handleHtmxAfterOnLoad)
   document.addEventListener("htmx:afterSwap", handleHtmxAfterSwap)
+  document.addEventListener("htmx:afterSettle", handleDiaryDaySettled)
   document.addEventListener("DOMContentLoaded", initSwipeNavigation)
   document.addEventListener("DOMContentLoaded", initDialogLoading)
 
@@ -173,21 +174,25 @@
     }
   }
 
+  function handleDiaryDaySettled(event) {
+    if (event.target.id !== "diary-main") return
+
+    diaryRevision++
+    // HTMX가 교체된 요소의 속성을 반영한 뒤 Hammer의 터치 스타일을 설정합니다.
+    initSwipeNavigation()
+    initDialogLoading()
+    for (const id of [
+      "calendar-dialog",
+      "diary-list-dialog",
+      "search-dialog",
+    ]) {
+      if (document.getElementById(id)?.open) window.ui?.(`#${id}`)
+    }
+  }
+
   function handleHtmxAfterSwap(event) {
     const target = event.detail.target
-    if (target?.id === "diary-main") {
-      diaryRevision++
-      initSwipeNavigation()
-      initDialogLoading()
-      for (const id of [
-        "calendar-dialog",
-        "diary-list-dialog",
-        "search-dialog",
-      ]) {
-        if (document.getElementById(id)?.open) window.ui?.(`#${id}`)
-      }
-      return
-    }
+    if (target?.id === "diary-main") return
     if (
       target?.id === "diary-image-content" ||
       target?.querySelector?.("#diary-image-content")

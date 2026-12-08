@@ -1,11 +1,19 @@
 package shared
 
 templ Snackbar() {
+	@snackbar(false)
+}
+
+templ TopSnackbar() {
+	@snackbar(true)
+}
+
+templ snackbar(top bool) {
 	<div
 		x-data="$store.snackbar"
 		x-show="visible"
 		:class="`${type} ${visible ? 'active' : ''}`"
-		class="snackbar"
+		class={ "snackbar", templ.KV("top", top) }
 	>
 		<span x-text="message"></span>
 	</div>

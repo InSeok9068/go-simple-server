@@ -64,29 +64,33 @@ templ MoodSection(date string, mood string) {
 			<form
 				hx-post="/diary/mood"
 				hx-swap="none"
-				data-deario-after="toast"
-				data-deario-message="저장되었습니다."
+				hx-sync="this:drop"
+				x-on:htmx:after-request="if ($event.detail.xhr.status === 204 && !$event.detail.xhr.getResponseHeader('HX-Redirect')) { mood = $event.detail.requestConfig.parameters.mood; showInfo(mood === '0' ? '기분 선택을 해제했습니다.' : '기분을 저장했습니다.') }"
 			>
 				<input type="hidden" name="date" value={ date }/>
-				<input type="hidden" name="mood" x-model="mood"/>
-				<button class="chip circle" :class="mood === '1' ? 'primary' : ''" x-on:click="mood = '1'">
-					<i>sentiment_very_satisfied</i>
-				</button>
-				<button class="chip circle" :class="mood === '2' ? 'primary' : ''" x-on:click="mood = '2'">
-					<i>sentiment_satisfied</i>
-				</button>
-				<button class="chip circle" :class="mood === '3' ? 'primary' : ''" x-on:click="mood = '3'">
-					<i>sentiment_neutral</i>
-				</button>
-				<button class="chip circle" :class="mood === '4' ? 'primary' : ''" x-on:click="mood = '4'">
-					<i>sentiment_frustrated</i>
-				</button>
-				<button class="chip circle" :class="mood === '5' ? 'primary' : ''" x-on:click="mood = '5'">
-					<i>sentiment_extremely_dissatisfied</i>
-				</button>
+				@MoodButton("1", "sentiment_very_satisfied", "매우 좋음")
+				@MoodButton("2", "sentiment_satisfied", "좋음")
+				@MoodButton("3", "sentiment_neutral", "보통")
+				@MoodButton("4", "sentiment_frustrated", "나쁨")
+				@MoodButton("5", "sentiment_extremely_dissatisfied", "매우 나쁨")
 			</form>
 		</div>
 	</nav>
+}
+
+templ MoodButton(value string, icon string, label string) {
+	<button
+		type="submit"
+		name="mood"
+		value={ value }
+		class="chip circle"
+		aria-label={ label }
+		x-bind:aria-pressed={ fmt.Sprintf("mood === '%s'", value) }
+		x-bind:class={ fmt.Sprintf("mood === '%s' ? 'primary' : ''", value) }
+		x-bind:value={ fmt.Sprintf("mood === '%s' ? '0' : '%s'", value, value) }
+	>
+		<i aria-hidden="true">{ icon }</i>
+	</button>
 }
 
 templ FeedbackActions(date string, hasAIData bool, hasImageData bool) {
